@@ -1,0 +1,38 @@
+{
+  "last_updated": "2026-12-31",
+  "national": {
+    "screened_total": 647000000,
+    "oral_screened": 347130399,
+    "breast_screened": 162445340,
+    "cervical_screened": 87317364,
+    "detected_total": 912400,
+    "oral_detected": 214208,
+    "breast_detected": 77107,
+    "cervical_detected": 93062
+  },
+  "cancers": ["Oral", "Breast", "Cervical", "Lung", "Stomach", "Colorectal", "Head & Neck", "Leukemia", "Thyroid"],
+  "states": {
+    "Uttar Pradesh": { "screened": 62000000, "Oral": 42000, "Breast": 15000, "Cervical": 18000, "Lung": 12000, "Stomach": 9500, "Colorectal": 6200, "Head & Neck": 11000, "Leukemia": 4800, "Thyroid": 3500 },
+    "Maharashtra": { "screened": 48000000, "Oral": 31000, "Breast": 12000, "Cervical": 14000, "Lung": 10500, "Stomach": 7800, "Colorectal": 5400, "Head & Neck": 8900, "Leukemia": 4200, "Thyroid": 3100 },
+    "Madhya Pradesh": { "screened": 38000000, "Oral": 26000, "Breast": 9500, "Cervical": 11000, "Lung": 8200, "Stomach": 6100, "Colorectal": 4300, "Head & Neck": 7200, "Leukemia": 3300, "Thyroid": 2400 },
+    "Bihar": { "screened": 35000000, "Oral": 24000, "Breast": 8800, "Cervical": 10500, "Lung": 7400, "Stomach": 5900, "Colorectal": 3900, "Head & Neck": 6800, "Leukemia": 3100, "Thyroid": 2200 },
+    "Tamil Nadu": { "screened": 31000000, "Oral": 19000, "Breast": 7400, "Cervical": 9200, "Lung": 6800, "Stomach": 5000, "Colorectal": 3800, "Head & Neck": 5600, "Leukemia": 2900, "Thyroid": 2600 },
+    "West Bengal": { "screened": 29000000, "Oral": 18000, "Breast": 7000, "Cervical": 8600, "Lung": 6500, "Stomach": 4800, "Colorectal": 3600, "Head & Neck": 5200, "Leukemia": 2700, "Thyroid": 2100 },
+    "Rajasthan": { "screened": 27000000, "Oral": 17000, "Breast": 6500, "Cervical": 8000, "Lung": 5900, "Stomach": 4400, "Colorectal": 3200, "Head & Neck": 4800, "Leukemia": 2500, "Thyroid": 1900 },
+    "Gujarat": { "screened": 25000000, "Oral": 15500, "Breast": 6000, "Cervical": 7400, "Lung": 5600, "Stomach": 4100, "Colorectal": 3100, "Head & Neck": 4500, "Leukemia": 2300, "Thyroid": 1800 },
+    "Karnataka": { "screened": 24000000, "Oral": 14800, "Breast": 5700, "Cervical": 7100, "Lung": 5300, "Stomach": 3900, "Colorectal": 2900, "Head & Neck": 4300, "Leukemia": 2200, "Thyroid": 1700 },
+    "Andhra Pradesh": { "screened": 23000000, "Oral": 14200, "Breast": 5500, "Cervical": 6800, "Lung": 5100, "Stomach": 3700, "Colorectal": 2800, "Head & Neck": 4100, "Leukemia": 2100, "Thyroid": 1600 },
+    "Odisha": { "screened": 19000000, "Oral": 11500, "Breast": 4500, "Cervical": 5600, "Lung": 4200, "Stomach": 3100, "Colorectal": 2300, "Head & Neck": 3400, "Leukemia": 1700, "Thyroid": 1300 },
+    "Telangana": { "screened": 18000000, "Oral": 11000, "Breast": 4200, "Cervical": 5400, "Lung": 4000, "Stomach": 2900, "Colorectal": 2200, "Head & Neck": 3200, "Leukemia": 1600, "Thyroid": 1200 },
+    "Kerala": { "screened": 15000000, "Oral": 8800, "Breast": 3400, "Cervical": 4600, "Lung": 3400, "Stomach": 2400, "Colorectal": 1900, "Head & Neck": 2600, "Leukemia": 1300, "Thyroid": 1100 },
+    "Jharkhand": { "screened": 14000000, "Oral": 8200, "Breast": 3200, "Cervical": 4300, "Lung": 3100, "Stomach": 2300, "Colorectal": 1700, "Head & Neck": 2400, "Leukemia": 1200, "Thyroid": 900 },
+    "Assam": { "screened": 13000000, "Oral": 7600, "Breast": 3000, "Cervical": 4000, "Lung": 2900, "Stomach": 2100, "Colorectal": 1600, "Head & Neck": 2200, "Leukemia": 1100, "Thyroid": 850 },
+    "Punjab": { "screened": 12000000, "Oral": 6900, "Breast": 2700, "Cervical": 3700, "Lung": 2700, "Stomach": 1900, "Colorectal": 1500, "Head & Neck": 2000, "Leukemia": 1000, "Thyroid": 800 },
+    "Haryana": { "screened": 11000000, "Oral": 6300, "Breast": 2500, "Cervical": 3400, "Lung": 2500, "Stomach": 1800, "Colorectal": 1400, "Head & Neck": 1900, "Leukemia": 950, "Thyroid": 750 },
+    "Chhattisgarh": { "screened": 10000000, "Oral": 5800, "Breast": 2300, "Cervical": 3100, "Lung": 2300, "Stomach": 1600, "Colorectal": 1300, "Head & Neck": 1700, "Leukemia": 850, "Thyroid": 650 },
+    "Delhi": { "screened": 9000000, "Oral": 5100, "Breast": 2100, "Cervical": 2800, "Lung": 2100, "Stomach": 1500, "Colorectal": 1200, "Head & Neck": 1500, "Leukemia": 800, "Thyroid": 700 },
+    "Uttarakhand": { "screened": 8000000, "Oral": 4500, "Breast": 1900, "Cervical": 2500, "Lung": 1800, "Stomach": 1300, "Colorectal": 1000, "Head & Neck": 1300, "Leukemia": 650, "Thyroid": 550 },
+    "Himachal Pradesh": { "screened": 6000000, "Oral": 3400, "Breast": 1400, "Cervical": 1900, "Lung": 1400, "Stomach": 1000, "Colorectal": 800, "Head & Neck": 1000, "Leukemia": 500, "Thyroid": 420 },
+    "Goa": { "screened": 2000000, "Oral": 1100, "Breast": 500, "Cervical": 700, "Lung": 450, "Stomach": 320, "Colorectal": 250, "Head & Neck": 330, "Leukemia": 160, "Thyroid": 140 }
+  }
+}
