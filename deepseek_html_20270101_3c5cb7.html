@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>India Cancer Screening — Animated State Map</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --red: #dc2626;
+            --red-dark: #991b1b;
+            --red-soft: #fee2e2;
+            --ink: #171717;
+            --muted: #737373;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #ffffff;
+            color: var(--ink);
+            overflow-x: hidden;
+        }
+        .serif { font-family: 'Instrument Serif', serif; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+
+        /* Subtle red grain / paper texture */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 999;
+            opacity: 0.025;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        /* Red horizon glow behind hero */
+        .hero-glow {
+            position: absolute;
+            top: -120px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 900px;
+            height: 420px;
+            background: radial-gradient(ellipse at center, rgba(220, 38, 38, 0.18) 0%, rgba(220, 38, 38, 0.05) 45%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid #e5e5e5;
+            border-radius: 18px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.03);
+            transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+        }
+        .card:hover {
+            border-color: #dc2626;
+            box-shadow: 0 12px 32px rgba(220, 38, 38, 0.08);
+            transform: translateY(-2px);
+        }
+
+        /* Animated India Map Styles */
+        #india-map-wrap {
+            position: relative;
+            width: 100%;
+            min-height: 520px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, #fff5f5 0%, #ffffff 70%);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+        #india-svg {
+            width: 100%;
+            max-width: 560px;
+            height: auto;
+            filter: drop-shadow(0 8px 24px rgba(220, 38, 38, 0.12));
+        }
+        .state-path {
+            fill: #fef2f2;
+            stroke: #dc2626;
+            stroke-width: 1.2;
+            cursor: pointer;
+            transition: fill 0.25s ease, transform 0.25s ease, stroke-width 0.25s ease;
+            transform-origin: center;
+        }
+        .state-path:hover {
+            fill: #fecaca;
+            stroke-width: 2;
+            filter: drop-shadow(0 0 8px rgba(220, 38, 38, 0.5));
+        }
+        .state-path.active {
+            fill: #dc2626;
+            stroke: #7f1d1d;
+            stroke-width: 2.2;
+            filter: drop-shadow(0 0 14px rgba(220, 38, 38, 0.8));
+        }
+        @keyframes pulseNode {
+            0% { r: 3; opacity: 1; }
+            100% { r: 11; opacity: 0; }
+        }
+        .pulse-ring {
+            fill: none;
+            stroke: #dc2626;
+            stroke-width: 1.2;
+            animation: pulseNode 2s infinite ease-out;
+            pointer-events: none;
+        }
+
+        /* Floating Popup Card inside Map */
+        #map-popup {
+            position: absolute;
+            z-index: 20;
+            min-width: 220px;
+            background: #ffffff;
+            border: 1px solid #dc2626;
+            border-radius: 14px;
+            padding: 14px 16px;
+            box-shadow: 0 18px 40px rgba(220, 38, 38, 0.18);
+            pointer-events: none;
+            opacity: 0;
+            transform: translateY(8px) scale(0.96);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        #map-popup.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .pill-red {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Nav -->
+    <nav class="relative z-20 max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-red-600 flex items-center justify-center text-white font-extrabold text-xs shadow-md shadow-red-600/30">
+                +
+            </div>
+            <span class="font-extrabold tracking-tight text-lg text-neutral-900">Onco<span class="text-red-600">Grid</span> India</span>
+        </div>
+        <div class="hidden md:flex items-center gap-8 text-sm text-neutral-600 font-medium">
+            <a href="#overview" class="hover:text-red-600 transition">Screening Overview</a>
+            <a href="#map-section" class="hover:text-red-600 transition">Animated State Map</a>
+            <a href="#charts" class="hover:text-red-600 transition">Detection Share</a>
+        </div>
+        <span class="pill-red inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-red-600 animate-ping"></span>
+            NP-NCD 2026 Data
+        </span>
+    </nav>
+
+    <!-- Hero -->
+    <section class="relative pt-8 pb-16 px-6 overflow-hidden text-center border-b border-red-100">
+        <div class="hero-glow"></div>
+        <div class="relative z-10 max-w-4xl mx-auto">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-red-50 border border-red-200 text-xs text-red-700 font-semibold mb-5">
+                National Oral, Breast & Cervical Cancer Screening Grid
+            </div>
+            <h1 class="serif text-5xl md:text-7xl leading-[1.05] tracking-tight text-neutral-900">
+                Early Detection.<br>
+                <span class="italic text-red-600">State By State.</span>
+            </h1>
+            <p class="mt-5 max-w-xl mx-auto text-sm md:text-base text-neutral-600">
+                Interactive animated map of India highlighting cancer screening & diagnosis hotspots across states under NP-NCD.
+            </p>
+        </div>
+    </section>
+
+    <main class="max-w-7xl mx-auto px-6 py-10 space-y-10">
+
+        <!-- KPI Cards (Real National NP-NCD Data) -->
+        <section id="overview" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="card p-6 border-t-4 border-t-red-600">
+                <span class="text-xs uppercase tracking-wider text-neutral-500 font-semibold">Oral Cancer</span>
+                <p class="text-4xl font-extrabold mt-2 text-neutral-900">347.1M</p>
+                <p class="text-xs text-neutral-500 mt-1">Screened nationally</p>
+                <div class="mt-4 pt-3 border-t border-neutral-100 flex justify-between items-center">
+                    <span class="text-xs text-neutral-500">Diagnosed Positive</span>
+                    <span class="mono text-sm font-bold text-red-600">214,208</span>
+                </div>
+            </div>
+
+            <div class="card p-6 border-t-4 border-t-red-500">
+                <span class="text-xs uppercase tracking-wider text-neutral-500 font-semibold">Breast Cancer</span>
+                <p class="text-4xl font-extrabold mt-2 text-neutral-900">162.4M</p>
+                <p class="text-xs text-neutral-500 mt-1">Screened nationally</p>
+                <div class="mt-4 pt-3 border-t border-neutral-100 flex justify-between items-center">
+                    <span class="text-xs text-neutral-500">Diagnosed Positive</span>
+                    <span class="mono text-sm font-bold text-red-600">77,107</span>
+                </div>
+            </div>
+
+            <div class="card p-6 border-t-4 border-t-red-700">
+                <span class="text-xs uppercase tracking-wider text-neutral-500 font-semibold">Cervical Cancer</span>
+                <p class="text-4xl font-extrabold mt-2 text-neutral-900">87.3M</p>
+                <p class="text-xs text-neutral-500 mt-1">Screened nationally</p>
+                <div class="mt-4 pt-3 border-t border-neutral-100 flex justify-between items-center">
+                    <span class="text-xs text-neutral-500">Diagnosed Positive</span>
+                    <span class="mono text-sm font-bold text-red-600">93,062</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Animated Map + State Detail -->
+        <section id="map-section" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- SVG Animated India Map -->
+            <div class="card p-6 lg:col-span-8">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+                    <div>
+                        <h2 class="text-lg font-extrabold flex items-center gap-2">
+                            <span class="w-2.5 h-5 rounded-full bg-red-600"></span>
+                            Animated India State Highlight Map
+                        </h2>
+                        <p class="text-xs text-neutral-500">Click or hover any state to highlight it and pop up its cancer screening profile</p>
+                    </div>
+                    <span class="mono text-xs text-red-700 bg-red-50 px-3 py-1 rounded-full border border-red-200">
+                        Click State Polygon
+                    </span>
+                </div>
+
+                <div id="india-map-wrap">
+                    <!-- Floating animated popup -->
+                    <div id="map-popup">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-red-600">State Highlight</div>
+                        <div id="popup-state" class="text-lg font-extrabold text-neutral-900 mt-0.5">--</div>
+                        <div id="popup-main" class="text-xs font-semibold text-red-700 mt-1">--</div>
+                        <div id="popup-stats" class="text-xs text-neutral-600 mt-1">--</div>
+                    </div>
+
+                    <!-- Embedded Simplified India States SVG Map (No external API/Key) -->
+                    <svg id="india-svg" viewBox="0 0 600 680" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Simplified state regions with data-state attributes -->
+                        <g id="states-layer">
+                            <!-- North -->
+                            <path class="state-path" data-state="Jammu & Kashmir" d="M180,40 L250,25 L280,65 L235,90 L175,75 Z"/>
+                            <path class="state-path" data-state="Himachal Pradesh" d="M235,90 L295,85 L310,125 L250,130 Z"/>
+                            <path class="state-path" data-state="Punjab" d="M185,95 L235,95 L240,145 L180,150 Z"/>
+                            <path class="state-path" data-state="Uttarakhand" d="M295,120 L355,125 L350,165 L295,165 Z"/>
+                            <path class="state-path" data-state="Haryana" d="M215,145 L265,145 L270,185 L210,185 Z"/>
+                            <path class="state-path" data-state="Delhi" d="M252,162 L268,162 L268,178 L252,178 Z"/>
+                            <path class="state-path" data-state="Rajasthan" d="M95,165 L210,165 L215,265 L130,280 L85,230 Z"/>
+                            <path class="state-path" data-state="Uttar Pradesh" d="M265,175 L380,175 L410,245 L350,280 L270,265 Z"/>
+
+                            <!-- Central & West -->
+                            <path class="state-path" data-state="Gujarat" d="M60,285 L150,275 L175,340 L120,385 L55,350 Z"/>
+                            <path class="state-path" data-state="Madhya Pradesh" d="M175,265 L345,265 L360,360 L240,380 L170,335 Z"/>
+                            <path class="state-path" data-state="Maharashtra" d="M120,385 L250,375 L285,470 L185,495 L115,450 Z"/>
+                            <path class="state-path" data-state="Goa" d="M110,485 L132,485 L130,505 L108,505 Z"/>
+
+                            <!-- East -->
+                            <path class="state-path" data-state="Bihar" d="M380,215 L470,220 L465,270 L385,265 Z"/>
+                            <path class="state-path" data-state="Jharkhand" d="M385,270 L465,270 L460,325 L390,325 Z"/>
+                            <path class="state-path" data-state="West Bengal" d="M465,235 L515,245 L520,360 L465,350 L460,275 Z"/>
+                            <path class="state-path" data-state="Odisha" d="M345,355 L455,345 L460,430 L365,440 Z"/>
+                            <path class="state-path" data-state="Chhattisgarh" d="M290,330 L370,335 L380,435 L300,445 Z"/>
+                            <path class="state-path" data-state="Assam" d="M515,160 L585,170 L580,220 L510,210 Z"/>
+                            <path class="state-path" data-state="North East" d="M515,215 L590,220 L600,275 L520,270 Z"/>
+
+                            <!-- South -->
+                            <path class="state-path" data-state="Telangana" d="M265,440 L365,440 L355,510 L270,505 Z"/>
+                            <path class="state-path" data-state="Andhra Pradesh" d="M275,505 L365,505 L350,585 L285,575 Z"/>
+                            <path class="state-path" data-state="Karnataka" d="M165,495 L270,485 L280,600 L185,610 Z"/>
+                            <path class="state-path" data-state="Tamil Nadu" d="M290,585 L355,580 L365,665 L315,675 L290,635 Z"/>
+                            <path class="state-path" data-state="Kerala" d="M235,605 L290,605 L305,675 L250,670 Z"/>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Right Sidebar: Selected State Breakdown -->
+            <div class="card p-6 lg:col-span-4 flex flex-col justify-between">
+                <div>
+                    <h2 class="text-lg font-extrabold mb-4 flex items-center gap-2">
+                        <span class="w-2.5 h-5 rounded-full bg-red-600"></span>
+                        State Cancer Profile
+                    </h2>
+                    <div id="state-detail" class="space-y-3 text-sm text-neutral-600">
+                        <p class="text-xs text-neutral-500">Click any state on the animated India map to highlight it and view its main cancer detection profile.</p>
+                    </div>
+                </div>
+
+                <!-- Legend -->
+                <div class="mt-6 pt-4 border-t border-neutral-100 text-xs text-neutral-500 space-y-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3.5 h-3.5 rounded bg-red-50 border border-red-500 inline-block"></span>
+                        State with screening coverage
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-3.5 h-3.5 rounded bg-red-600 inline-block"></span>
+                        Currently highlighted state
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Charts -->
+        <section id="charts" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="card p-6">
+                <h2 class="text-base font-extrabold mb-4">National Diagnosis Share (NP-NCD 2026)</h2>
+                <div class="h-64 flex items-center justify-center">
+                    <canvas id="diagnosisChart"></canvas>
+                </div>
+            </div>
+            <div class="card p-6">
+                <h2 class="text-base font-extrabold mb-4">Cumulative Screened Population (Millions)</h2>
+                <div class="h-64 flex items-center justify-center">
+                    <canvas id="screenedChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="border-t border-neutral-200 py-6 text-center text-xs text-neutral-500">
+        India OncoGrid · National NP-NCD Screening Data (PIB 2026) · Interactive SVG State Map
+    </footer>
+
+    <script src="main.js"></script>
+</body>
+</html>
